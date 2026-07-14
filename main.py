@@ -22,6 +22,7 @@ import argparse
 import smtplib
 import hashlib
 import urllib.request
+import urllib.parse
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timezone, timedelta
@@ -132,7 +133,7 @@ def send_email(new_scores: list, all_scores: list):
                     text_lines.append(f"  {s.get('credit','?')}: {s.get('score','?')}")
                 text_body = "\n".join(text_lines)
 
-                bark_url = f"https://api.day.app/{bark_key}/{subject}/{text_body}"
+                bark_url = f"https://api.day.app/{bark_key}/{urllib.parse.quote(subject)}/{urllib.parse.quote(text_body)}"
                 req = urllib.request.Request(bark_url)
                 resp = urllib.request.urlopen(req, timeout=10)
                 result = json.loads(resp.read())
