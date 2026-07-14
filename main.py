@@ -100,15 +100,12 @@ def send_email(new_scores: list, all_scores: list):
     if new_scores:
         body_lines.append('<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">')
         body_lines.append('<tr style="background:#4472C4;color:white">')
-        body_lines.append('<th>课程名称</th><th>成绩</th><th>学分</th><th>绩点</th><th>学期</th>')
+        body_lines.append('<th>课程名称</th><th>成绩</th>')
         body_lines.append('</tr>')
         for s in new_scores:
             body_lines.append('<tr>')
-            body_lines.append(f'<td>{s.get("course","")}</td>')
-            body_lines.append(f'<td>{s.get("score","")}</td>')
             body_lines.append(f'<td>{s.get("credit","")}</td>')
-            body_lines.append(f'<td>{s.get("gpa","")}</td>')
-            body_lines.append(f'<td>{s.get("semester","")}</td>')
+            body_lines.append(f'<td>{s.get("score","")}</td>')
             body_lines.append('</tr>')
         body_lines.append('</table>')
 
@@ -133,13 +130,66 @@ def send_email(new_scores: list, all_scores: list):
         print(f"❌ 邮件发送失败: {e}")
 
 
-def parse_score_table(page):
-    """解析成绩表格"""
+def parse_score_table(page, save_debug=False):
+    """解析成绩表格。save_debug=True 时保存原始表格 HTML 用于调试。"""
     scores = []
 
     try:
         # 等待表格加载
         page.wait_for_selector("table", timeout=10000)
+
+        # 调试模式：保存表格 HTML
+        if save_debug:
+            debug_html = page.evaluate("""
+                () => {
+                    const tables = document.querySelectorAll('table');
+                    let html = 'Found ' + tables.length + ' tables\\n\\n';
+                    tables.forEach((table, idx) => {
+                        html += '=== TABLE ' + idx + ' ===\\n';
+                        html += table.outerHTML.substring(0, 3000) + '\\n\\n';
+                        // 打印表头
+                        const headers = table.querySelectorAll('th');
+                        html += 'Headers: ';
+                        headers.forEach(h => html += '[' + h.innerText.trim() + '] ');
+                        html += '\\n\\n';
+                    });
+                    return html;
+                }
+            """)
+            debug_path = os.path.join(SCRIPT_DIR, "debug_table.html")
+            with open(debug_path, "w", encoding="utf-8") as f:
+                f.write(debug_html)
+            print(f"  🔍 调试：表格 HTML 已保存到 {debug_path}")
+
+        # 提取表头和所有行数据（用于分析表格结构）
+        all_cells = page.evaluate("""
+            () => {
+                const tables = document.querySelectorAll('table');
+                const result = {headers: [], sample_rows: []};
+                // 找有 th 的表格
+                for (let t = 0; t < tables.length; t++) {
+                    const table = tables[t];
+                    const headers = table.querySelectorAll('th');
+                    if (headers.length > 0) {
+                        result.headers = Array.from(headers).map(h => h.innerText.trim());
+                        // 取前 3 行数据作为样本
+                        const rows = table.querySelectorAll('tr');
+                        for (let i = 1; i < Math.min(rows.length, 4); i++) {
+                            const cells = rows[i].querySelectorAll('td');
+                            result.sample_rows.push(
+                                Array.from(cells).map(c => c.innerText.trim())
+                            );
+                        }
+                        break;
+                    }
+                }
+                return result;
+            }
+        """)
+
+        if all_cells.get('headers'):
+            print(f"  🔍 表格列头: {all_cells['headers']}")
+            print(f"  🔍 示例数据: {all_cells['sample_rows'][:2]}")
 
         # 使用 JavaScript 提取表格数据
         scores = page.evaluate("""
