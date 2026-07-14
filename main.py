@@ -90,7 +90,7 @@ def save_last_scores(scores: list, fingerprint: str):
 
 def send_email(new_scores: list, all_scores: list):
     """发送成绩通知邮件"""
-    subject = f"📊 教务系统成绩更新 - {len(new_scores)} 门新成绩"
+    subject = f"东北电力大学教务处：成绩已更新"
 
     # 构建邮件正文
     body_lines = [
@@ -131,18 +131,18 @@ def send_email(new_scores: list, all_scores: list):
             # GitHub Actions：使用 Bark 推送（通过 HTTPS，不受网络封锁）
             bark_key = os.environ.get("BARK_KEY", "").strip()
             if bark_key:
-                # 构建推送内容，按学年学期分组
-                from itertools import groupby
-                sorted_scores = sorted(new_scores, key=lambda s: (s.get("school_year",""), s.get("semester","")))
-                text_lines = [f"📊 教务系统成绩更新", f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
-                for (year, term), group in groupby(sorted_scores, key=lambda s: (s.get("school_year",""), s.get("semester",""))):
-                    text_lines.append(f"【{year} {term}】")
+                # 构建推送内容，按学年分组（不显示绩点列）
+                sorted_scores = sorted(new_scores, key=lambda s: (s.get("school_year",""), s.get("course_code","")))
+                text_lines = [f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
+                for (year), group in groupby(sorted_scores, key=lambda s: s.get("school_year","")):
+                    text_lines.append(f"【{year}】")
                     for s in group:
-                        text_lines.append(f"  {s.get('course_name','?')}：{s.get('score','?')} 绩点{s.get('gpa','?')}")
+                        text_lines.append(f"  {s.get('course_code','?')} {s.get('course_name','?')}：{s.get('score','?')}")
                     text_lines.append("")
                 text_body = "\n".join(text_lines)
 
-                bark_url = f"https://api.day.app/{bark_key}/{urllib.parse.quote(subject)}/{urllib.parse.quote(text_body)}"
+                # Bark URL 格式：https://api.day.app/KEY/标题/内容?icon=图标URL
+                bark_url = f"https://api.day.app/{bark_key}/{urllib.parse.quote(subject)}/{urllib.parse.quote(text_body)}?icon=https://raw.githubusercontent.com/MoerFly/scores-checker/main/icon.jpg"
                 req = urllib.request.Request(bark_url)
                 resp = urllib.request.urlopen(req, timeout=10)
                 result = json.loads(resp.read())
@@ -236,13 +236,12 @@ def parse_score_table(page, save_debug=False):
                         const score = cells[4]?.innerText?.trim() || '';
                         // 跳过空行和非数字成绩（如"未通过"等）
                         if (score && score !== '成绩' && cells[3]?.innerText?.trim()) {
+                            // 跳过绩点列（包含"请评教"等非数字内容）
                             result.push({
                                 school_year: cells[0]?.innerText?.trim() || '',
-                                semester: cells[1]?.innerText?.trim() || '',
                                 course_code: cells[2]?.innerText?.trim() || '',
                                 course_name: cells[3]?.innerText?.trim() || '',
-                                score: score,
-                                gpa: cells[5]?.innerText?.trim() || ''
+                                score: score
                             });
                         }
                     }
