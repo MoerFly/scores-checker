@@ -123,33 +123,25 @@ def send_email(new_scores: list, all_scores: list):
 
     try:
         if os.environ.get("GITHUB_ACTIONS") == "true":
-            # GitHub Actions：使用 PushPlus 微信推送（通过 HTTPS，不受网络封锁）
-            pushplus_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-            if pushplus_token:
-                # 构建纯文本版本（PushPlus 对 HTML 支持有限）
+            # GitHub Actions：使用 Bark 推送（通过 HTTPS，不受网络封锁）
+            bark_key = os.environ.get("BARK_KEY", "").strip()
+            if bark_key:
+                # 构建推送内容
                 text_lines = [f"📊 教务系统成绩更新", f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
                 for s in new_scores:
                     text_lines.append(f"  {s.get('credit','?')}: {s.get('score','?')}")
                 text_body = "\n".join(text_lines)
 
-                req = urllib.request.Request(
-                    "http://www.pushplus.plus/send",
-                    data=json.dumps({
-                        "token": pushplus_token,
-                        "title": subject,
-                        "content": text_body,
-                        "template": "txt"
-                    }).encode(),
-                    headers={"Content-Type": "application/json"}
-                )
+                bark_url = f"https://api.day.app/{bark_key}/{subject}/{text_body}"
+                req = urllib.request.Request(bark_url)
                 resp = urllib.request.urlopen(req, timeout=10)
                 result = json.loads(resp.read())
                 if result.get("code") == 200:
-                    print("✅ PushPlus 微信推送成功")
+                    print("✅ Bark 推送成功")
                 else:
-                    print(f"⚠️ PushPlus 推送异常: {result}")
+                    print(f"⚠️ Bark 推送异常: {result}")
             else:
-                print("⚠️ PUSHPLUS_TOKEN 未设置，跳过推送")
+                print("⚠️ BARK_KEY 未设置，跳过推送")
         else:
             # 本地运行：使用 SMTP 发送邮件
             server = smtplib.SMTP_SSL("smtp.qq.com", 465)
