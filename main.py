@@ -134,16 +134,17 @@ def send_email(new_scores: list, all_scores: list):
                 # 构建推送内容（只保留课程名称和成绩）
                 text_lines = []
                 for s in new_scores:
-                    text_lines.append(f"{s.get('course_name','?')}：{s.get('score','?')}")
+                    name = s.get('course_name') or s.get('credit') or '?'
+                    score = s.get('score') or '?'
+                    text_lines.append(f"{name}：{score}")
                 text_body = "\n".join(text_lines)
 
-                # 使用 POST 方式推送，避免中文 URL 编码问题
+                # POST 方式发送 JSON（中文不会产生 ????）
                 bark_url = f"https://api.day.app/{bark_key}/"
                 post_data = json.dumps({
                     "title": subject,
                     "body": text_body,
-                    "icon": "https://www.neepu.edu.cn/__local/D/AD/69/CFDAE7FBF90F822C40E10BBBEE5_594E509B_1543E4.jpg",
-                    "group": "成绩通知"
+                    "icon": "https://www.neepu.edu.cn/__local/D/AD/69/CFDAE7FBF90F822C40E10BBBEE5_594E509B_1543E4.jpg"
                 }).encode()
                 req = urllib.request.Request(
                     bark_url,
