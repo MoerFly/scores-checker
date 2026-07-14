@@ -1,0 +1,146 @@
+{
+  "fingerprint": "1a4cc2a57da71d4d7df7c5a2bc5f2486",
+  "scores": [
+    {
+      "semester": "1",
+      "course": "2025-2026-1",
+      "score": "95",
+      "credit": "人工智能概论A",
+      "gpa": "95"
+    },
+    {
+      "semester": "2",
+      "course": "2025-2026-1",
+      "score": "90",
+      "credit": "大学英语",
+      "gpa": "90"
+    },
+    {
+      "semester": "3",
+      "course": "2025-2026-1",
+      "score": "88",
+      "credit": "工程数学",
+      "gpa": "88"
+    },
+    {
+      "semester": "4",
+      "course": "2025-2026-1",
+      "score": "88",
+      "credit": "高等数学（实验班）",
+      "gpa": "88"
+    },
+    {
+      "semester": "5",
+      "course": "2025-2026-1",
+      "score": "77",
+      "credit": "大学语文",
+      "gpa": "77"
+    },
+    {
+      "semester": "6",
+      "course": "2025-2026-1",
+      "score": "91",
+      "credit": "形势与政策教育",
+      "gpa": "91"
+    },
+    {
+      "semester": "7",
+      "course": "2025-2026-1",
+      "score": "84",
+      "credit": "思想道德与法治",
+      "gpa": "84"
+    },
+    {
+      "semester": "8",
+      "course": "2025-2026-1",
+      "score": "81",
+      "credit": "体育",
+      "gpa": "81"
+    },
+    {
+      "semester": "9",
+      "course": "2025-2026-1",
+      "score": "90",
+      "credit": "军事理论和军事训练",
+      "gpa": "90"
+    },
+    {
+      "semester": "10",
+      "course": "2025-2026-1",
+      "score": "91",
+      "credit": "机械制图",
+      "gpa": "91"
+    },
+    {
+      "semester": "11",
+      "course": "2025-2026-1",
+      "score": "98",
+      "credit": "入学和急救教育",
+      "gpa": "98"
+    },
+    {
+      "semester": "12",
+      "course": "2025-2026-2",
+      "score": "76",
+      "credit": "核能发电概论",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "13",
+      "course": "2025-2026-2",
+      "score": "97",
+      "credit": "微机基础C语言",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "14",
+      "course": "2025-2026-2",
+      "score": "95",
+      "credit": "大学英语",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "15",
+      "course": "2025-2026-2",
+      "score": "91",
+      "credit": "高等数学（实验班）",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "16",
+      "course": "2025-2026-2",
+      "score": "77",
+      "credit": "大学物理（实验班）",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "17",
+      "course": "2025-2026-2",
+      "score": "91",
+      "credit": "中国近现代史纲要",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "18",
+      "course": "2025-2026-2",
+      "score": "85",
+      "credit": "体育",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "19",
+      "course": "2025-2026-2",
+      "score": "85",
+      "credit": "大学生心理健康教育",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "20",
+      "course": "2025-2026-2",
+      "score": "99",
+      "credit": "Python数据管理与可视化",
+      "gpa": "请评教"
+    }
+  ],
+  "updated_at": "2026-07-14 21:18:03"
+}

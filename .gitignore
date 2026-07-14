@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 登录状态缓存（敏感信息，不提交）
+storage_state.json
+
+# 错误截图
+error_screenshot.png
+diagnose_login.png
+setup_timeout.png
+setup_error.png
+session_expired.png
+jwxt_timeout.png
+login_failed.png
+
+# 环境变量
+.env
+
+# IDE
+.vscode/
+.idea/
