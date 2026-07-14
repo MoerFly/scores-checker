@@ -23,6 +23,7 @@ import smtplib
 import hashlib
 import urllib.request
 import urllib.parse
+from itertools import groupby
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timezone, timedelta
@@ -102,12 +103,15 @@ def send_email(new_scores: list, all_scores: list):
     if new_scores:
         body_lines.append('<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">')
         body_lines.append('<tr style="background:#4472C4;color:white">')
-        body_lines.append('<th>课程名称</th><th>成绩</th>')
+        body_lines.append('<th>学年</th><th>学期</th><th>课程名称</th><th>成绩</th><th>绩点</th>')
         body_lines.append('</tr>')
         for s in new_scores:
             body_lines.append('<tr>')
-            body_lines.append(f'<td>{s.get("credit","")}</td>')
+            body_lines.append(f'<td>{s.get("school_year","")}</td>')
+            body_lines.append(f'<td>{s.get("semester","")}</td>')
+            body_lines.append(f'<td>{s.get("course_name","")}</td>')
             body_lines.append(f'<td>{s.get("score","")}</td>')
+            body_lines.append(f'<td>{s.get("gpa","")}</td>')
             body_lines.append('</tr>')
         body_lines.append('</table>')
 
@@ -127,10 +131,15 @@ def send_email(new_scores: list, all_scores: list):
             # GitHub Actions：使用 Bark 推送（通过 HTTPS，不受网络封锁）
             bark_key = os.environ.get("BARK_KEY", "").strip()
             if bark_key:
-                # 构建推送内容
+                # 构建推送内容，按学年学期分组
+                from itertools import groupby
+                sorted_scores = sorted(new_scores, key=lambda s: (s.get("school_year",""), s.get("semester","")))
                 text_lines = [f"📊 教务系统成绩更新", f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
-                for s in new_scores:
-                    text_lines.append(f"  {s.get('credit','?')}: {s.get('score','?')}")
+                for (year, term), group in groupby(sorted_scores, key=lambda s: (s.get("school_year",""), s.get("semester",""))):
+                    text_lines.append(f"【{year} {term}】")
+                    for s in group:
+                        text_lines.append(f"  {s.get('course_name','?')}：{s.get('score','?')} 绩点{s.get('gpa','?')}")
+                    text_lines.append("")
                 text_body = "\n".join(text_lines)
 
                 bark_url = f"https://api.day.app/{bark_key}/{urllib.parse.quote(subject)}/{urllib.parse.quote(text_body)}"
@@ -226,12 +235,13 @@ def parse_score_table(page, save_debug=False):
                     if (cells.length >= 5) {
                         const score = cells[4]?.innerText?.trim() || '';
                         // 跳过空行和非数字成绩（如"未通过"等）
-                        if (score && score !== '成绩' && cells[1]?.innerText?.trim()) {
+                        if (score && score !== '成绩' && cells[3]?.innerText?.trim()) {
                             result.push({
-                                semester: cells[0]?.innerText?.trim() || '',
-                                course: cells[1]?.innerText?.trim() || '',
+                                school_year: cells[0]?.innerText?.trim() || '',
+                                semester: cells[1]?.innerText?.trim() || '',
+                                course_code: cells[2]?.innerText?.trim() || '',
+                                course_name: cells[3]?.innerText?.trim() || '',
                                 score: score,
-                                credit: cells[3]?.innerText?.trim() || '',
                                 gpa: cells[5]?.innerText?.trim() || ''
                             });
                         }
