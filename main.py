@@ -639,19 +639,18 @@ def run(use_setup_mode=False):
             last_fingerprint = last_data.get("fingerprint", "")
             last_count = len(last_data.get("scores", []))
 
-            # 暂时改为每次运行都发送邮件
             if not scores:
                 print("⚠️ 未解析到任何成绩，跳过")
+            elif current_fingerprint == last_fingerprint:
+                print(f"ℹ️ 成绩无变化（共 {len(scores)} 门），不发送邮件")
             else:
-                # 找出新增的成绩（如果和上次不同）
-                old_courses = {(s.get("course"), s.get("score"))
+                # 找出新增的成绩
+                old_courses = {(s.get("course_name") or s.get("credit"), s.get("score"))
                                for s in last_data.get("scores", [])}
                 new_scores = [s for s in scores
-                              if (s.get("course"), s.get("score")) not in old_courses]
-                if not new_scores:
-                    new_scores = scores  # 没有变化也发送，展示全部成绩
+                              if (s.get("course_name") or s.get("credit"), s.get("score")) not in old_courses]
 
-                print(f"📊 发送邮件：{len(new_scores)} 门成绩（总数 {len(scores)}）")
+                print(f"🆕 检测到新成绩：{len(new_scores)} 门（总数 {last_count} → {len(scores)}）")
 
                 # 发送邮件
                 send_email(new_scores, scores)
