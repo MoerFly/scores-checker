@@ -145,7 +145,7 @@ def send_email(new_scores: list, all_scores: list):
                     "title": subject,
                     "body": text_body,
                     "icon": "https://www.neepu.edu.cn/__local/D/AD/69/CFDAE7FBF90F822C40E10BBBEE5_594E509B_1543E4.jpg"
-                }).encode()
+                }, ensure_ascii=False).encode("utf-8")
                 req = urllib.request.Request(
                     bark_url,
                     data=post_data,
