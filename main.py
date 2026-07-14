@@ -121,11 +121,24 @@ def send_email(new_scores: list, all_scores: list):
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     try:
-        server = smtplib.SMTP_SSL("smtp.qq.com", 465)
-        server.login(SMTP_USER, SMTP_PASS)
-        server.sendmail(SMTP_USER, [TO_EMAIL], msg.as_string())
-        server.quit()
-        print(f"✅ 邮件已发送到 {TO_EMAIL}")
+        # 方案1：通过环境变量检测是否在 GitHub Actions 中运行
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            # GitHub Actions runner 无法连接外部邮件服务器
+            # 使用 GitHub Step Summary 作为替代通知
+            summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "")
+            if summary_path:
+                with open(summary_path, "a", encoding="utf-8") as f:
+                    f.write(html)
+                print("✅ 成绩摘要已写入 GitHub Step Summary")
+            else:
+                print("⚠️ GITHUB_STEP_SUMMARY 未设置，跳过邮件发送")
+        else:
+            # 本地运行：使用 SMTP 发送邮件
+            server = smtplib.SMTP_SSL("smtp.qq.com", 465)
+            server.login(SMTP_USER, SMTP_PASS)
+            server.sendmail(SMTP_USER, [TO_EMAIL], msg.as_string())
+            server.quit()
+            print(f"✅ 邮件已发送到 {TO_EMAIL}")
     except Exception as e:
         print(f"❌ 邮件发送失败: {e}")
 
