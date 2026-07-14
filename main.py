@@ -23,7 +23,14 @@ import smtplib
 import hashlib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+# 北京时间 (UTC+8)
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+def beijing_now():
+    """返回北京时间"""
+    return datetime.now(BEIJING_TZ).replace(tzinfo=None)
 
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
@@ -74,7 +81,7 @@ def save_last_scores(scores: list, fingerprint: str):
         json.dump({
             "fingerprint": fingerprint,
             "scores": scores,
-            "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "updated_at": beijing_now().strftime("%Y-%m-%d %H:%M:%S")
         }, f, ensure_ascii=False, indent=2)
 
 
@@ -85,7 +92,7 @@ def send_email(new_scores: list, all_scores: list):
     # 构建邮件正文
     body_lines = [
         f"<h2>成绩更新通知</h2>",
-        f"<p>时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>",
+        f"<p>时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}</p>",
         f"<p>新增 <b>{len(new_scores)}</b> 门课程成绩：</p>",
         f"<hr>",
     ]
@@ -303,7 +310,7 @@ def run(use_setup_mode=False):
         return
 
     print("=" * 50)
-    print(f"🚀 启动成绩爬虫 - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🚀 启动成绩爬虫 - {beijing_now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 50)
 
     # 尝试加载登录状态
