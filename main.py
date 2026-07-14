@@ -131,19 +131,25 @@ def send_email(new_scores: list, all_scores: list):
             # GitHub Actions：使用 Bark 推送（通过 HTTPS，不受网络封锁）
             bark_key = os.environ.get("BARK_KEY", "").strip()
             if bark_key:
-                # 构建推送内容，按学年分组（不显示绩点列）
-                sorted_scores = sorted(new_scores, key=lambda s: (s.get("school_year",""), s.get("course_code","")))
-                text_lines = [f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
-                for (year), group in groupby(sorted_scores, key=lambda s: s.get("school_year","")):
-                    text_lines.append(f"【{year}】")
-                    for s in group:
-                        text_lines.append(f"  {s.get('course_code','?')} {s.get('course_name','?')}：{s.get('score','?')}")
-                    text_lines.append("")
+                # 构建推送内容（只保留课程名称和成绩）
+                text_lines = []
+                for s in new_scores:
+                    text_lines.append(f"{s.get('course_name','?')}：{s.get('score','?')}")
                 text_body = "\n".join(text_lines)
 
-                # Bark URL 格式：https://api.day.app/KEY/标题/内容?icon=图标URL
-                bark_url = f"https://api.day.app/{bark_key}/{urllib.parse.quote(subject)}/{urllib.parse.quote(text_body)}?icon=https://raw.githubusercontent.com/MoerFly/scores-checker/main/icon.jpg"
-                req = urllib.request.Request(bark_url)
+                # 使用 POST 方式推送，避免中文 URL 编码问题
+                bark_url = f"https://api.day.app/{bark_key}/"
+                post_data = json.dumps({
+                    "title": subject,
+                    "body": text_body,
+                    "icon": "https://www.neepu.edu.cn/__local/D/AD/69/CFDAE7FBF90F822C40E10BBBEE5_594E509B_1543E4.jpg",
+                    "group": "成绩通知"
+                }).encode()
+                req = urllib.request.Request(
+                    bark_url,
+                    data=post_data,
+                    headers={"Content-Type": "application/json"}
+                )
                 resp = urllib.request.urlopen(req, timeout=10)
                 result = json.loads(resp.read())
                 if result.get("code") == 200:
