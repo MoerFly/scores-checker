@@ -90,7 +90,7 @@ def save_last_scores(scores: list, fingerprint: str):
 
 def send_email(new_scores: list, all_scores: list):
     """发送成绩通知邮件"""
-    subject = f"东北电力大学教务处：成绩已更新"
+    subject = f"【{beijing_now().strftime('%Y-%m-%d')}】 教务处：成绩已更新"
 
     # 构建邮件正文
     body_lines = [
