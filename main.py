@@ -21,6 +21,7 @@ import tempfile
 import argparse
 import smtplib
 import hashlib
+import urllib.request
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timezone, timedelta
@@ -121,17 +122,34 @@ def send_email(new_scores: list, all_scores: list):
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     try:
-        # 方案1：通过环境变量检测是否在 GitHub Actions 中运行
         if os.environ.get("GITHUB_ACTIONS") == "true":
-            # GitHub Actions runner 无法连接外部邮件服务器
-            # 使用 GitHub Step Summary 作为替代通知
-            summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "")
-            if summary_path:
-                with open(summary_path, "a", encoding="utf-8") as f:
-                    f.write(html)
-                print("✅ 成绩摘要已写入 GitHub Step Summary")
+            # GitHub Actions：使用 PushPlus 微信推送（通过 HTTPS，不受网络封锁）
+            pushplus_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+            if pushplus_token:
+                # 构建纯文本版本（PushPlus 对 HTML 支持有限）
+                text_lines = [f"📊 教务系统成绩更新", f"时间：{beijing_now().strftime('%Y-%m-%d %H:%M:%S')}", f"共 {len(all_scores)} 门课程有成绩", ""]
+                for s in new_scores:
+                    text_lines.append(f"  {s.get('credit','?')}: {s.get('score','?')}")
+                text_body = "\n".join(text_lines)
+
+                req = urllib.request.Request(
+                    "http://www.pushplus.plus/send",
+                    data=json.dumps({
+                        "token": pushplus_token,
+                        "title": subject,
+                        "content": text_body,
+                        "template": "txt"
+                    }).encode(),
+                    headers={"Content-Type": "application/json"}
+                )
+                resp = urllib.request.urlopen(req, timeout=10)
+                result = json.loads(resp.read())
+                if result.get("code") == 200:
+                    print("✅ PushPlus 微信推送成功")
+                else:
+                    print(f"⚠️ PushPlus 推送异常: {result}")
             else:
-                print("⚠️ GITHUB_STEP_SUMMARY 未设置，跳过邮件发送")
+                print("⚠️ PUSHPLUS_TOKEN 未设置，跳过推送")
         else:
             # 本地运行：使用 SMTP 发送邮件
             server = smtplib.SMTP_SSL("smtp.qq.com", 465)
@@ -140,7 +158,7 @@ def send_email(new_scores: list, all_scores: list):
             server.quit()
             print(f"✅ 邮件已发送到 {TO_EMAIL}")
     except Exception as e:
-        print(f"❌ 邮件发送失败: {e}")
+        print(f"❌ 发送失败: {e}")
 
 
 def parse_score_table(page, save_debug=False):
