@@ -1,6 +1,13 @@
 {
-  "fingerprint": "1a4cc2a57da71d4d7df7c5a2bc5f2486",
+  "fingerprint": "eceec3179ded8ae442a704e3f3d6c4ef",
   "scores": [
+    {
+      "semester": "1",
+      "course": "2025-2026-1",
+      "score": "95",
+      "credit": "人工智能概论A",
+      "gpa": "95"
+    },
     {
       "semester": "2",
       "course": "2025-2026-1",
@@ -93,6 +100,13 @@
       "gpa": "请评教"
     },
     {
+      "semester": "15",
+      "course": "2025-2026-2",
+      "score": "91",
+      "credit": "高等数学（实验班）",
+      "gpa": "请评教"
+    },
+    {
       "semester": "16",
       "course": "2025-2026-2",
       "score": "77",
@@ -128,5 +142,5 @@
       "gpa": "请评教"
     }
   ],
-  "updated_at": "2026-07-15 07:36:22"
+  "updated_at": "2026-07-15 08:11:49"
 }
