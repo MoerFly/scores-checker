@@ -64,9 +64,20 @@ JWXT_APP_URL = "https://my.neepu.edu.cn/portal/app"  # 应用页面，点击教�
 SCORE_API_URL = "https://jwxt.neepu.edu.cn/jsxsd/kscj/cjcx_frm"
 
 
+def normalize_scores(scores: list) -> list:
+    """将新旧两种格式的成绩统一为 (课程名, 成绩) 对，用于指纹比对"""
+    pairs = []
+    for s in scores:
+        name = s.get("course_name") or s.get("credit") or "?"
+        score = s.get("score") or "?"
+        pairs.append({"name": name, "score": score})
+    return sorted(pairs, key=lambda x: (x["name"], x["score"]))
+
+
 def compute_fingerprint(scores: list) -> str:
     """计算成绩列表的指纹，用于比对"""
-    data = json.dumps(scores, sort_keys=True, ensure_ascii=False)
+    normalized = normalize_scores(scores)
+    data = json.dumps(normalized, sort_keys=True, ensure_ascii=False)
     return hashlib.md5(data.encode()).hexdigest()
 
 
