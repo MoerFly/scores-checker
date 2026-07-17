@@ -1,5 +1,5 @@
 {
-  "fingerprint": "7d8cdcd481ebf0cbc5c7c12652713506",
+  "fingerprint": "1d73986c16ec29aa350c00a9623718de",
   "scores": [
     {
       "semester": "1",
@@ -109,52 +109,59 @@
     {
       "semester": "16",
       "course": "2025-2026-2",
+      "score": "72",
+      "credit": "工程数学",
+      "gpa": "请评教"
+    },
+    {
+      "semester": "17",
+      "course": "2025-2026-2",
       "score": "91",
       "credit": "高等数学（实验班）",
       "gpa": "请评教"
     },
     {
-      "semester": "17",
+      "semester": "18",
       "course": "2025-2026-2",
       "score": "77",
       "credit": "大学物理（实验班）",
       "gpa": "请评教"
     },
     {
-      "semester": "18",
+      "semester": "19",
       "course": "2025-2026-2",
       "score": "91",
       "credit": "中国近现代史纲要",
       "gpa": "请评教"
     },
     {
-      "semester": "19",
+      "semester": "20",
       "course": "2025-2026-2",
       "score": "89",
       "credit": "国家安全教育",
       "gpa": "请评教"
     },
     {
-      "semester": "20",
+      "semester": "21",
       "course": "2025-2026-2",
       "score": "85",
       "credit": "体育",
       "gpa": "请评教"
     },
     {
-      "semester": "21",
+      "semester": "22",
       "course": "2025-2026-2",
       "score": "85",
       "credit": "大学生心理健康教育",
       "gpa": "请评教"
     },
     {
-      "semester": "22",
+      "semester": "23",
       "course": "2025-2026-2",
       "score": "99",
       "credit": "Python数据管理与可视化",
       "gpa": "请评教"
     }
   ],
-  "updated_at": "2026-07-17 11:44:30"
+  "updated_at": "2026-07-17 16:27:57"
 }
